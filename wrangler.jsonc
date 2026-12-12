@@ -1,0 +1,8 @@
+{
+  "name": "muzey",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "vars": { "SITE": "https://uraimovhayotbek04-netizen.github.io/Muzey/" },
+  "kv_namespaces": [{ "binding": "DB" }]
+}
