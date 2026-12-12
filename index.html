@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Xotiralar galereyasi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#12343b;color:#fff4ee;font-family:system-ui;touch-action:none}
+canvas{display:block}
+h1,h2{font-family:"Cormorant Garamond",serif;margin:8px 0}
+.full{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+#start{background:#12343b;z-index:3}
+button{border:0;border-radius:30px;padding:14px 30px;font-size:16px;background:#f2a7a0;color:#12343b;margin-top:16px}
+#story{background:#12343bee;z-index:2;display:none}
+#story img{max-width:100%;max-height:60%;border:6px solid #f2a7a0}
+#joy{position:fixed;left:24px;bottom:36px;width:110px;height:110px;border-radius:50%;background:#ffffff22}
+#knob{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:#f2a7a0}
+</style></head><body>
+<div id="joy"><div id="knob"></div></div>
+<div id="story" class="full"><img><h2></h2><p></p><button>Yopish</button></div>
+<div id="start" class="full"><h1></h1><p>Bu muzey faqat siz uchun qurildi.<br>Doira bilan yuring, suratni bosing.</p><button>Kirish</button></div>
+<script type="module">
+// ====== SHU YERNI O'ZGARTIRING ======
+let TITLE = "Bizning sevgi muzeyimiz";
+let PHOTOS = [
+ {file:"1.jpg", title:"Ilk uchrashuv", text:"Shu kuni hammasi boshlandi."},
+ {file:"2.jpg", title:"Birinchi sayr", text:"Vaqt qanday o‘tganini sezmadik."},
+ {file:"3.jpg", title:"Sevimli kunim", text:"Kulgingiz hali ham esimda."},
+ {file:"4.jpg", title:"Sizni sevaman", text:"Davomini birga yozamiz."}
+];
+const END_TEXT = "Sizni sevaman";
+// ====================================
+const q=new URLSearchParams(location.search), id=q.get('id'), api=q.get('api');
+if(id&&api){
+ try{PHOTOS=await (await fetch(api+'/m/'+encodeURIComponent(id))).json()}catch(e){PHOTOS=[]}
+ TITLE="Sizga sovg‘a";
+ if(!PHOTOS.length)PHOTOS=[{file:'',title:"Suratlar hali yo‘q",text:"Birozdan keyin qayta kiring."}];
+}
+const $=s=>document.querySelector(s);
+window.Telegram?.WebApp?.expand();
+$('#start h1').textContent=TITLE;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#12343b');
+scene.fog=new THREE.Fog('#12343b',10,28);
+const cam=new THREE.PerspectiveCamera(65,1,.1,100);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.prepend(ren.domElement);
+function resize(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+resize();onresize=resize;
+scene.add(new THREE.HemisphereLight('#fff4ee','#3a2a30',1));
+const L=PHOTOS.length*4+6;
+const mat=c=>new THREE.MeshLambertMaterial({color:c});
+function box(w,h,d,c,x,y,z,p=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);p.add(m);return m}
+box(7,.2,L+10,'#d9b99b',0,-.1,-L/2+3);
+box(1.6,.02,L+6,'#9e3d52',0,.01,-L/2+3);
+for(const s of[-1,1])box(.2,5,L+10,'#1d4a52',s*3.5,2.5,-L/2+3);
+box(7,5,.2,'#1d4a52',0,2.5,-L);
+for(let z=-2;z>-L;z-=4)box(7,.15,.25,'#f2a7a0',0,4.9,z);
+function textTex(t){const c=document.createElement('canvas');c.width=384;c.height=480;const g=c.getContext('2d');
+ g.fillStyle='#fff4ee';g.fillRect(0,0,384,480);g.fillStyle='#9e3d52';g.font='34px serif';g.textAlign='center';g.fillText(t,192,240,360);
+ return new THREE.CanvasTexture(c)}
+const pics=[];
+PHOTOS.forEach((p,i)=>{
+ const s=i%2?1:-1, g=new THREE.Group();
+ g.position.set(s*3.3,2,-4-i*4);g.rotation.y=-s*Math.PI/2.6;scene.add(g);
+ box(1.9,2.3,.1,'#f2a7a0',0,0,0,g);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.1),new THREE.MeshBasicMaterial({map:textTex(p.title)}));
+ m.position.z=.07;m.userData=p;g.add(m);pics.push(m);
+ new THREE.TextureLoader().load(p.file,t=>{t.minFilter=THREE.LinearFilter;const a=t.image.width/t.image.height;
+   m.scale.set(Math.min(1,a/(1.7/2.1)),Math.min(1,(1.7/2.1)/a),1);m.material.map=t;m.material.needsUpdate=true});
+});
+const end=new THREE.Mesh(new THREE.PlaneGeometry(3,3.75),new THREE.MeshBasicMaterial({map:textTex(END_TEXT)}));
+end.position.set(0,2.2,-L+.12);scene.add(end);
+// yurakcha-hamroh
+const hero=new THREE.Group();scene.add(hero);
+const sh=new THREE.Shape();sh.moveTo(0,-.5);
+sh.bezierCurveTo(-.9,.05,-.55,.75,0,.3);sh.bezierCurveTo(.55,.75,.9,.05,0,-.5);
+const body=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.25,bevelThickness:.12,bevelSize:.08}),mat('#ff6f7d'));
+body.position.set(0,.95,-.12);hero.add(body);
+const legs=[-.18,.18].map(x=>box(.12,.45,.12,'#fff4ee',x,.23,0,hero));
+let jx=0,jy=0,playing=false,t=0;const keys={};
+const joy=$('#joy'),knob=$('#knob');
+function move(e){const r=joy.getBoundingClientRect();let x=(e.clientX-r.left-55)/40,y=(e.clientY-r.top-55)/40;
+ const n=Math.max(1,Math.hypot(x,y));jx=x/n;jy=y/n;knob.style.transform=`translate(${jx*33}px,${jy*33}px)`}
+joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);move(e)};
+joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))move(e)};
+joy.onpointerup=joy.onpointercancel=()=>{jx=jy=0;knob.style.transform=''};
+onkeydown=e=>keys[e.key]=1;onkeyup=e=>keys[e.key]=0;
+const ray=new THREE.Raycaster();
+ren.domElement.onpointerup=e=>{
+ ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
+ const h=ray.intersectObjects(pics)[0];if(!h||!playing)return;
+ const p=h.object.userData;$('#story img').src=p.file;$('#story h2').textContent=p.title;
+ $('#story p').textContent=p.text;$('#story').style.display='flex'};
+$('#story button').onclick=()=>$('#story').style.display='none';
+$('#start button').onclick=()=>{$('#start').style.display='none';playing=true;new Audio('music.mp3').play().catch(()=>{})};
+const clock=new THREE.Clock();
+(function loop(){requestAnimationFrame(loop);const d=Math.min(clock.getDelta(),.05);
+ let x=jx+(keys.ArrowRight||0)-(keys.ArrowLeft||0),z=jy+(keys.ArrowDown||0)-(keys.ArrowUp||0);
+ if(playing&&(x||z)){hero.position.x=THREE.MathUtils.clamp(hero.position.x+x*3.5*d,-2.4,2.4);
+  hero.position.z=THREE.MathUtils.clamp(hero.position.z+z*3.5*d,-L+2,2);
+  hero.rotation.y=Math.atan2(-x,-z);t+=d*12}
+ legs[0].position.z=Math.sin(t)*.15;legs[1].position.z=-Math.sin(t)*.15;
+ cam.position.set(hero.position.x*.5,3,hero.position.z+4.5);cam.lookAt(hero.position.x*.5,1.5,hero.position.z-2);
+ ren.render(scene,cam)})();
+</script></body></html>
