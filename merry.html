@@ -1,100 +1,165 @@
 <!doctype html>
-<html lang="uz">
-<head>
-<meta charset="utf-8">
+<html lang="uz"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Merry me 💍</title>
+<title>Merry me — 3D sevgi muzeyi</title>
+<meta name="claude:search" content="3D sevgi muzeyi: qahramoningiz bilan zalda yurib rasmlarni tomosha qilasiz va taklif yuborasiz. Yulduzli zal, yurak arkasi, musiqa va yozishuv. 3D love museum proposal room.">
 <style>
-*{box-sizing:border-box;margin:0}
-html,body{height:100%}
-body{font:16px system-ui,sans-serif;color:#fff;background:#2a0c1b;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:430px;height:100%;margin:auto;display:flex;flex-direction:column;gap:8px;padding:10px}
-h1{text-align:center;font:italic 30px Georgia,serif}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden}
+body{font:16px system-ui,sans-serif;color:#fff;background:#1d1640}
+canvas.gl{position:fixed;inset:0}
 [hidden]{display:none!important}
-button,input,select{font:inherit;border:0;border-radius:22px;padding:10px 14px}
-input,select{background:#fff;color:#3a1020;width:100%;min-width:0}
-button{background:#e8547a;color:#fff;font-weight:700}
-.col{display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;flex:1}
-.row{display:flex;gap:6px}.row>button{flex:1;padding:9px 6px;font-size:14px}
-#qr{background:#fff;padding:10px;border-radius:12px}
-#scene{position:relative;border-radius:18px;overflow:hidden;flex-shrink:0}
-#scene svg{display:block;width:100%}
-.b0{background:linear-gradient(#7a2b45 72%,#4a2c1d 72%)}
-.b1{background:linear-gradient(#ff9a9e,#fbc2a0 72%,#b5546c 72%)}
-.b2{background:linear-gradient(#0b1442,#33296b 72%,#171b38 72%)}
-.bub{position:absolute;top:8px;max-width:47%;background:#fff;color:#3a1020;padding:6px 10px;border-radius:14px;font-size:14px;overflow-wrap:anywhere}
-#chat{flex:1;min-height:50px;overflow-y:auto;font-size:15px}
-</style>
-</head>
-<body>
-<main>
-<h1>Merry me 💍</h1>
-<section id="start" class="col">
+button,input,select{font:inherit;border:0;border-radius:20px;padding:10px 13px}
+input,select{background:#fff;color:#241a45;width:100%;min-width:0}
+button{background:#8f5cf7;color:#fff;font-weight:700}
+.panel{position:fixed;inset:0;overflow:auto;background:#1d1640;display:flex;flex-direction:column;gap:10px;align-items:center;padding:calc(env(safe-area-inset-top) + 16px) 16px 30px}
+label{width:100%;font-size:14px}
+#top{position:fixed;top:env(safe-area-inset-top);left:0;right:0;display:flex;flex-wrap:wrap;gap:5px;padding:8px}
+#top button{font-size:13px;padding:8px 10px}
+#bottom{position:fixed;bottom:env(safe-area-inset-bottom);left:0;right:0;padding:8px}
+#chat{font-size:14px;text-shadow:0 1px 3px #000;max-width:62%;min-height:20px}
+#joy{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 68px);width:110px;height:110px;border-radius:50%;background:#fff3;touch-action:none}
+#knob{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:#fff;pointer-events:none}
+canvas.gl{touch-action:none}
+#qr{background:#fff;padding:10px}
+.row{display:flex;gap:6px}
+.h{position:fixed;bottom:0;font-size:30px;animation:up 3s forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-100vh);opacity:0}}
+</style></head><body>
+<section id="start" class="panel">
+<h2>Sevgi muzeyi 💍</h2>
 <input id="name" placeholder="Ismingiz" maxlength="20">
 <select id="sex"><option value="b">Men yigitman</option><option value="g">Men qizman</option></select>
-<button id="go">Kirish</button>
+<select id="kind"><option value="0">🐧 Pingvin</option><option value="1">🧍 Odamcha</option><option value="2">🐱 Mushukcha</option></select>
+<select id="slot" class="own"><option value="0">💞 1-xotira muzeyi</option><option value="1">💞 2-xotira muzeyi</option><option value="2">💞 3-xotira muzeyi</option><option value="3">💞 4-xotira muzeyi</option></select>
+<label class="own">Rasmlar (10 tagacha)<input id="photos" type="file" accept="image/*" multiple></label>
+<label class="own">Musiqa (5 MB gacha)<input id="music" type="file" accept="audio/*"></label>
+<button id="go">Muzeyga kirish</button>
+<button id="solo" class="own">Yolg‘iz ko‘rish</button>
 <p id="st"></p>
 </section>
-<section id="invite" class="col" hidden>
-<p>Havolani yuboring yoki QR kodni ko‘rsating</p>
-<div id="qr"></div>
-<button id="share">Telegramda yuborish</button>
-<button id="copy">Havolani nusxalash</button>
-<p>Sherik kutilmoqda… Sahifani yopmang.</p>
-</section>
-<div id="scene" class="b1" hidden></div>
-<div id="tools" class="row" hidden><button id="bg">🖼 Fon</button><button id="mic">🎙 Gaplashish</button><button id="ask">💍 Merry me</button></div>
-<button id="yes" hidden>HA, roziman! 💖</button>
-<div id="chat" hidden></div>
-<div id="form" class="row" hidden><input id="text" placeholder="Xabar yozing" maxlength="100"><button id="send" style="flex:0">➤</button></div>
-<audio id="audio" autoplay playsinline></audio>
-</main>
+<section id="invite" class="panel" hidden><p>Havolani yuboring yoki QR ko‘rsating. Sahifani yopmang.</p><div id="qr"></div><button id="share">Telegramda yuborish</button><button id="copy">Nusxalash</button><button id="close">Yopish</button></section>
+<div id="ui" hidden>
+<div id="top"><button id="bg">🌕 Fon</button><button id="inv">🔗 Taklif QR</button><button id="mic">🎙 Ovoz</button><button id="snd">🎵</button><select id="offer" style="width:auto"><option>Menga turmushga chiqasanmi?</option><option>To‘yimizga kelasanmi?</option><option>Men bilan sayrga chiqasanmi?</option><option>Meni kechirasanmi?</option></select><button id="ask">💍 Taklif</button><button data-a="hug">🤗 Quchoqlash</button><button data-a="rose">🌹 Gul berish</button><button data-a="dance">💃 Raqs</button><button id="home">🏠 Xotiralar</button></div>
+<button id="look" hidden style="position:fixed;left:20%;right:20%;bottom:200px">👁 Rasmni ko‘rish</button>
+<div id="joy"><div id="knob"></div></div>
+<div id="bottom"><button id="yes" hidden>HA! 💖</button><div id="chat"></div><div class="row"><input id="text" placeholder="Xabar yozing" maxlength="100"><button id="send">➤</button></div></div>
+</div>
+<audio id="audio" autoplay playsinline></audio><audio id="song" loop></audio>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const $=id=>document.getElementById(id);
-const q=new URLSearchParams(location.search),room=q.get("r");
-let peer,conn,me,sex,other="Sherik",bg=1,stream,call,link;
-if(room){$("sex").value=q.get("g")=="b"?"b":"g";$("sex").hidden=true;$("go").textContent="Taklifni qabul qilib kirish"}
-function penguin(x,girl){return `<g transform="translate(${x} 85)"><ellipse cx="30" cy="55" rx="30" ry="45" fill="#1d2233"/><ellipse cx="30" cy="66" rx="21" ry="32" fill="#fff"/><circle cx="21" cy="34" r="7" fill="#fff"/><circle cx="39" cy="34" r="7" fill="#fff"/><circle cx="22" cy="35" r="3"/><circle cx="38" cy="35" r="3"/><path d="M22 44h16l-8 10z" fill="#ffa726"/>${girl?'<path d="M30 12L14 3v18zM30 12L46 3v18z" fill="#ff4f86"/>':'<path d="M30 62l-12-7v14zM30 62l12-7v14z" fill="#c62828"/>'}</g>`}
-function draw(){const decor=[
-'<g fill="#fdf3e1" stroke="#d9a94e" stroke-width="6"><path d="M20 20h60v50H20zM150 12h60v62h-60zM280 20h60v50h-60z"/></g><text x="35" y="55" font-size="28">🌹</text><text x="165" y="54" font-size="28">💞</text><text x="295" y="55" font-size="28">🕊️</text>',
-'<text x="20" y="45" font-size="26">💗</text><text x="315" y="60" font-size="32">💗</text><text x="110" y="35" font-size="18">💗</text><text x="180" y="70" font-size="20" text-anchor="middle" fill="#8a1c45" font-weight="bold">Marry me?</text>',
-'<g fill="#fff"><circle cx="30" cy="30" r="2"/><circle cx="90" cy="60" r="1.5"/><circle cx="160" cy="25" r="2"/><circle cx="240" cy="55" r="1.5"/><circle cx="340" cy="20" r="2"/></g><text x="280" y="60" font-size="36">🌙</text>'];
-$("scene").className="b"+bg;
-const girl=sex=="g";
-$("scene").innerHTML=`<svg viewBox="0 0 360 250">${decor[bg]}${penguin(45,false)}${penguin(255,true)}<path d="M120 165h120l12 55H108z" fill="#fff"/><ellipse cx="180" cy="165" rx="62" ry="12" fill="#ffe3ea"/><text x="180" y="163" font-size="28" text-anchor="middle">💐🕯️💍</text><text x="180" y="240" font-size="22" text-anchor="middle">🌷🌹🌸🌹🌷</text></svg><div class="bub" id="bl" style="left:8px" hidden></div><div class="bub" id="br" style="right:8px" hidden></div>`}
-function say(t,mine){const boy=mine?sex=="b":sex=="g",b=$(boy?"bl":"br");b.textContent=t;b.hidden=false;const p=document.createElement("p");p.textContent=(mine?me:other)+": "+t;$("chat").append(p);$("chat").scrollTop=1e6}
-function enter(){["start","invite"].forEach(i=>$(i).hidden=true);["scene","tools","chat","form"].forEach(i=>$(i).hidden=false);draw()}
-function wire(c){conn=c;c.on("open",()=>{c.send({t:"hi",v:me});enter()});
-c.on("data",d=>{if(d.t=="hi")other=String(d.v);if(d.t=="msg")say(String(d.v),false);if(d.t=="bg"){bg=d.v%3;draw()}
-if(d.t=="ask"){say("Menga turmushga chiqasanmi? 💍",false);$("yes").hidden=false}
-if(d.t=="yes")say("HA! 💖🎉",false)});
-c.on("close",()=>say("Aloqa uzildi",false))}
-const send=(t,v)=>conn&&conn.open&&conn.send({t,v});
-let tries=0;
-function start(){peer=new Peer("muzey-"+Math.random().toString(36).slice(2,12));
-peer.on("open",pid=>{if(room){wire(peer.connect(room));return}
-link=location.origin+location.pathname+"?r="+pid+"&g="+(sex=="b"?"g":"b");
-if(conn)return;$("start").hidden=true;$("invite").hidden=false;$("qr").innerHTML="";new QRCode($("qr"),{text:link,width:180,height:180})});
+const $=id=>document.getElementById(id),T=THREE,room=new URLSearchParams(location.search).get("r");
+let peer,conn,link,me="Men",other="Sherik",stream,call,mine,his,bg=0,tries=0,jx=0,jy=0,song,pics=[];
+if(room)document.querySelectorAll(".own").forEach(e=>e.hidden=true);
+const R=new T.WebGLRenderer({antialias:true});R.domElement.className="gl";document.body.prepend(R.domElement);
+const S=new T.Scene(),C=new T.PerspectiveCamera(60,1,.1,100);
+function size(){R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
+addEventListener("resize",size);size();
+S.add(new T.HemisphereLight(0xffffff,0x554477,.95));
+const mat=c=>new T.MeshLambertMaterial({color:c}),glow=c=>new T.MeshBasicMaterial({color:c});
+function add(g,m,x,y,z,p=S){const o=new T.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o}
+const ball=r=>new T.SphereGeometry(r,16,12),box=(a,b,c)=>new T.BoxGeometry(a,b,c);
+const floor=mat(0),wall=mat(0),path=mat(0);
+add(box(12,.2,32),floor,0,-.1,0);add(box(2.6,.02,30),path,0,.02,0);
+add(box(.2,5,32),wall,-6,2.5,0);add(box(.2,5,32),wall,6,2.5,0);add(box(12,5,.2),wall,0,2.5,-16);add(box(12,5,.2),wall,0,2.5,16);
+const themes=[[0x0b1038,0x262c66,0x1c2050,0x7b5fc0],[0xf59a8b,0xf7cfc0,0x9c5a5e,0xc4385f],[0x17352c,0x2f5d46,0x5a3d2c,0xb3203f]];
+const moon=add(ball(1.2),glow(0xfff4c2),0,5.6,-15.5),halo=add(ball(1.6),new T.MeshBasicMaterial({color:0xfff4c2,transparent:true,opacity:.18}),0,5.6,-15.5);
+function theme(){const t=themes[bg];S.background=new T.Color(t[0]);wall.color.set(t[1]);floor.color.set(t[2]);path.color.set(t[3]);moon.material.color.set(bg==1?0xffb35c:0xfff4c2);moon.visible=halo.visible=bg!=2}theme();
+const rose=[0xd6204a,0xff7fa5,0xfff0f3],leaf=mat(0x2f7d4a);
+function bouquet(x,y,z){add(ball(.3),leaf,x,y,z);for(let i=0;i<11;i++){const a=i*2.4,r=.09*Math.sqrt(i);add(ball(.11),mat(rose[i%3]),x+Math.cos(a)*r,y+.3-r*.3,z+Math.sin(a)*r)}}
+for(let z=10;z>-13;z-=4)[-5.3,5.3].forEach(x=>bouquet(x,.3,z));
+[-3.6,-2.8,-2,2,2.8,3.6].forEach(x=>bouquet(x,.4,-14.5));
+for(let i=0;i<260;i++)add(new T.CircleGeometry(.07,6),glow(rose[i%2]),Math.random()*3.4-1.7,.04,Math.random()*28-14).rotation.x=-Math.PI/2;
+add(new T.CylinderGeometry(.7,.7,.08,24),mat(0xffffff),0,.8,-12.6);add(new T.CylinderGeometry(.08,.2,.8,8),mat(0xd9a94e),0,.4,-12.6);bouquet(0,1,-12.6);
+for(let z=12;z>-14;z-=3)[-1.8,1.8].forEach(x=>{add(ball(.16),glow(0xffd98a),x,.75,z);add(box(.06,.6,.06),mat(0xd9a94e),x,.3,z)});
+for(let i=0;i<150;i++)add(ball(.025),glow(0xfff2c4),Math.random()*11-5.5,3.4+Math.random()*1.6,Math.random()*30-15);
+for(let i=0;i<90;i++){const a=i/90*Math.PI*2,x=16*Math.sin(a)**3,y=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a);add(ball(.2),mat([0xff5d8f,0xffb3c8,0xc13c78][i%3]),x*.17,2.5+y*.15,-14)}
+function canvas(text,bgc){const c=document.createElement("canvas");c.width=512;c.height=256;const g=c.getContext("2d");if(bgc){g.fillStyle=bgc;g.fillRect(0,0,512,256)}g.fillStyle=bgc?"#5a3b8c":"#fff";g.font="italic bold 44px Georgia";g.textAlign="center";g.fillText(text,256,145,500);return new T.CanvasTexture(c)}
+const sign=new T.Sprite(new T.SpriteMaterial({map:canvas("Merry me?")}));sign.scale.set(5,2.5,1);sign.position.set(0,2.6,-13.6);S.add(sign);
+const frames=[];
+for(let i=0;i<10;i++){const s=i%2?1:-1,z=8-Math.floor(i/2)*4;add(box(.1,2.3,1.9),mat(0xd9a94e),s*5.85,2,z);const f=add(new T.PlaneGeometry(1.65,2.05),new T.MeshBasicMaterial({map:canvas("Rasm "+(i+1),"#f6eefc")}),s*5.78,2,z);f.rotation.y=-s*Math.PI/2;frames.push(f)}
+function setPic(i,d){if(!frames[i])return;pics[i]=d;new T.TextureLoader().load(d,t=>{const q=t.image.width/t.image.height;frames[i].scale.set(Math.min(1,q/.8),Math.min(1,.8/q),1);frames[i].material.map=t;frames[i].material.needsUpdate=true})}
+function hero(kind,girl){const g=new T.Group(),body=mat([0x222a45,girl?0xe8547a:0x3c6fd1,0xf0a24a][kind]),skin=mat([0xffffff,0xf1c7a3,0xffe3c2][kind]);
+add(ball(.45),body,0,.55,0,g).scale.y=1.2;add(ball(.36),kind==1?skin:body,0,1.3,0,g);
+if(kind!=1){add(ball(.33),skin,0,.52,-.17,g).scale.y=1.2;add(ball(.24),skin,0,1.27,-.16,g)}
+[-.12,.12].forEach(x=>{add(ball(.05),glow(0x111111),x,1.36,-.39,g);add(box(.18,.08,.3),mat(0xff9f1c),x*1.5,.05,-.1,g);if(kind==2)add(new T.ConeGeometry(.12,.28,4),body,x*1.8,1.66,0,g)});
+if(kind!=1)add(new T.ConeGeometry(.07,.16,8),mat(0xff9f1c),0,1.25,-.44,g).rotation.x=-Math.PI/2;else add(ball(.38),mat(0x3a2418),0,1.39,.08,g);
+[-.11,.11].forEach(x=>add(ball(.1),mat(girl?0xff3f7f:0xd22b2b),x,girl?1.67:.97,girl?0:-.41,g).scale.set(1.3,.8,.6));
+g.userData.arms=[-1,1].map(k=>{const a=add(ball(.12),body,k*.46,.75,0,g);a.scale.set(.7,2,.8);return a});S.add(g);return g}
+function say(t,who){const p=document.createElement("p");p.textContent=(who?me:other)+": "+t;$("chat").append(p);while($("chat").children.length>4)$("chat").firstChild.remove()}
+const send=o=>conn&&conn.open&&conn.send(o);
+const play=()=>$("song").src&&$("song").play().catch(()=>{});
+function music(d,type){$("song").src=URL.createObjectURL(new Blob([d],{type}));play()}
+async function load(){const f=[...$("photos").files].slice(0,10);if(f.length)clearPics();for(let i=0;i<f.length;i++){const b=await createImageBitmap(f[i]),k=Math.min(1,640/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=b.width*k;c.height=b.height*k;c.getContext("2d").drawImage(b,0,0,c.width,c.height);setPic(i,c.toDataURL("image/jpeg",.75))}
+const m=$("music").files[0];if(m&&m.size<5e6){song={t:"mus",d:await m.arrayBuffer(),type:m.type};music(song.d,song.type)}if(f.length||m)await save()}
+const look=()=>({kind:+$("kind").value,girl:$("sex").value=="g"});
+function enter(){$("start").hidden=$("invite").hidden=true;$("ui").hidden=false;if(!mine){const l=look();mine=hero(l.kind,l.girl);mine.position.set(room?.6:-.6,0,11)}play()}
+function partner(l){if(his)S.remove(his);his=hero(l.kind%3,l.girl);his.position.set(room?-.6:.6,0,11)}
+function wire(c){conn=c;c.on("open",()=>{send({t:"hi",n:me,...look()});pics.forEach((d,i)=>d&&!room&&send({t:"img",i,d}));if(song)send(song);enter()});
+c.on("data",d=>{if(d.t=="hi"){other=String(d.n);partner(d)}if(d.t=="p"&&his){his.position.set(d.x,0,d.z);his.rotation.y=d.a}if(d.t=="img")setPic(d.i,d.d);if(d.t=="mus")music(d.d,d.type);if(d.t=="msg")say(String(d.v));if(d.t=="bg"){bg=d.v%3;theme()}
+if(d.t=="ask"){sign.material.map=canvas(String(d.v));say(String(d.v)+" 💍");$("yes").hidden=false}if(d.t=="yes")win();if(d.t=="act")doAct(d.v,false)});
+c.on("close",()=>say("Aloqa uzildi"))}
+function win(){sign.material.map=canvas("HA! 💖");hearts("💖",35)}
+let act="",until=0,gift=null;
+function doAct(a,byMe){if(!mine||!his)return;act=a;until=performance.now()+3500;
+const mover=conn?(byMe?null:mine):his,target=mover==mine?his:mine;if(mover&&a!="dance")mover.position.set(target.position.x+(target.position.x>3?-.8:.8),0,target.position.z);
+if(a=="rose"){const who=byMe?mine:his;if(gift)gift.parent.remove(gift);gift=new T.Group();add(box(.04,.5,.04),leaf,0,0,0,gift);for(let i=0;i<6;i++)add(ball(.09),mat(rose[0]),Math.cos(i)*.09,.3,Math.sin(i)*.09,gift);gift.position.set(0,.9,-.6);who.add(gift)}
+hearts(a=="rose"?"🌹":a=="dance"?"🎶":"💗",18)}
+function pose(t){if(!act||!mine||!his)return;const on=t<until,dir=Math.sign(his.position.x-mine.position.x)||1;
+[[mine,dir],[his,-dir]].forEach(([c,k])=>{if(on){c.rotation.y=act=="dance"?t/300*k:-k*Math.PI/2;c.position.y=act=="dance"?Math.abs(Math.sin(t/180))*.3:0;c.rotation.z=act=="hug"?-k*.18:0}else{c.position.y=c.rotation.z=0}
+c.userData.arms.forEach(m=>{const h=on&&act=="hug";m.rotation.x=h?1.4:0;m.position.z=h?-.45:0})});
+if(!on){act="";if(gift){gift.parent.remove(gift);gift=null}}}
+function hearts(e,n){for(let i=0;i<n;i++){const h=document.createElement("div");h.className="h";h.textContent=e;h.style.left=Math.random()*92+"%";h.style.animationDelay=Math.random()+"s";document.body.append(h);setTimeout(()=>h.remove(),4500)}}
+function myId(){let v;try{v=localStorage.mid}catch(e){}v=v||"muzey-"+Math.random().toString(36).slice(2,12);try{localStorage.mid=v}catch(e){}return v}
+function start(){peer=room?new Peer():new Peer(myId());
+peer.on("open",id=>{if(room){wire(peer.connect(room));return}link=location.origin+location.pathname+"?r="+id;if(conn)return;$("start").hidden=true;$("invite").hidden=false;$("qr").innerHTML="";new QRCode($("qr"),{text:link,width:180,height:180})});
 peer.on("connection",c=>{if(conn&&conn.open){c.close();return}wire(c)});
-peer.on("call",c=>{c.answer();c.on("stream",s=>{$("audio").srcObject=s;$("audio").play().catch(()=>say("Ovoz uchun ekranga bosing",false))})});
-peer.on("error",e=>{const net=["server-error","network","socket-error","socket-closed"].includes(e.type);
-if(net&&!conn&&!link&&tries++<3){peer.destroy();$("st").textContent="Qayta ulanmoqda…";setTimeout(start,2000);return}
-$("st").textContent=e.type=="peer-unavailable"?"Taklif qilgan odam sahifani ochib tursin, keyin qayta urinib ko‘ring.":"Ulanishda xato: "+e.type;if(!conn&&!link){tries=0;$("go").disabled=false}});
-peer.on("disconnected",()=>setTimeout(()=>!peer.destroyed&&peer.reconnect(),1000))}
-$("go").onclick=()=>{me=$("name").value.trim()||"Men";sex=$("sex").value;$("go").disabled=true;$("st").textContent="Ulanmoqda…";start()};
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&peer&&peer.disconnected&&!peer.destroyed)peer.reconnect()});
-document.addEventListener("click",()=>{if($("audio").srcObject)$("audio").play().catch(()=>{})});
-$("share").onclick=()=>window.open("https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent("Seni maxsus joyga taklif qilaman 💌"));
-$("copy").onclick=()=>navigator.clipboard.writeText(link).then(()=>$("copy").textContent="Nusxalandi ✓");
-$("bg").onclick=()=>{bg=(bg+1)%3;draw();send("bg",bg)};
-function text(){const v=$("text").value.trim();if(!v)return;say(v,true);send("msg",v);$("text").value=""}
+peer.on("call",c=>{c.answer();c.on("stream",s=>{$("audio").srcObject=s;$("audio").play().catch(()=>{})})});
+peer.on("disconnected",()=>setTimeout(()=>!peer.destroyed&&peer.reconnect(),1000));
+peer.on("error",e=>{if(["server-error","network","socket-error","socket-closed"].includes(e.type)&&!conn&&!link&&tries++<3){peer.destroy();setTimeout(start,2000);return}$("st").textContent="Ulanishda xato: "+e.type;if(!conn&&!link){tries=0;$("go").disabled=false}})}
+const db=new Promise(r=>{try{const q=indexedDB.open("muzey",1);q.onupgradeneeded=()=>q.result.createObjectStore("s");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+async function save(){const d=await db;if(!d)return;const t=d.transaction("s","readwrite");t.objectStore("s").put({pics,song},key());t.oncomplete=()=>$("st").textContent="✓ Muzey saqlandi";t.onerror=t.onabort=()=>say("Saqlab bo‘lmadi",true)}
+if(!room){try{$("name").value=localStorage.nm||"";$("sex").value=localStorage.sx||"b"}catch(e){}
+$("slot").onchange=()=>{try{localStorage.slot=$("slot").value}catch(e){}$("photos").value=$("music").value="";open_()};
+try{$("slot").value=localStorage.slot||"0"}catch(e){}open_()}
+const key=()=>+$("slot").value?"m"+$("slot").value:"m";
+function clearPics(){pics=[];frames.forEach((x,i)=>{x.material.map=canvas("Rasm "+(i+1),"#f6eefc");x.scale.set(1,1,1)})}
+async function open_(){const d=await db,k=key();clearPics();song=null;$("song").removeAttribute("src");$("st").textContent="";if(!d)return;const q=d.transaction("s").objectStore("s").get(k);q.onsuccess=()=>{const v=q.result;if(k!=key())return;if(!v){$("st").textContent="Bu xotira hali bo‘sh";return}v.pics.forEach((p,i)=>p&&setPic(i,p));if(v.song){song=v.song;$("song").src=URL.createObjectURL(new Blob([song.d],{type:song.type}))}$("st").textContent="✓ Saqlangan: "+v.pics.filter(Boolean).length+" rasm"}}
+function begin(){try{localStorage.nm=$("name").value;localStorage.sx=$("sex").value}catch(e){}me=$("name").value.trim()||"Men";$("song").play().catch(()=>{})}
+$("go").onclick=async()=>{begin();$("go").disabled=true;$("st").textContent="Ulanmoqda…";await load();start()};
+$("solo").onclick=async()=>{begin();await load();enter();partner({kind:look().kind,girl:!look().girl})};
+addEventListener("click",()=>{if($("song").paused&&!$("ui").hidden&&!$("snd").dataset.off)play();if($("audio").srcObject)$("audio").play().catch(()=>{})});
+$("snd").onclick=e=>{e.stopPropagation();const b=$("snd");if(b.dataset.off){delete b.dataset.off;play()}else{b.dataset.off=1;$("song").pause()}};
+$("share").onclick=()=>window.open("https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent("Seni muzeyimga taklif qilaman 💌"));
+$("copy").onclick=()=>navigator.clipboard.writeText(link);
+$("inv").onclick=()=>{if(link)$("invite").hidden=false;else if(!peer)start();else say("Ulanmoqda, birozdan keyin bosing",true)};
+$("close").onclick=()=>{if(!mine)enter();else $("invite").hidden=true};
+document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{doAct(b.dataset.a,true);send({t:"act",v:b.dataset.a})});
+$("home").onclick=()=>location.reload();
+$("bg").onclick=()=>{bg=(bg+1)%3;theme();send({t:"bg",v:bg})};
+function text(){const v=$("text").value.trim();if(!v)return;say(v,true);send({t:"msg",v});$("text").value=""}
 $("send").onclick=text;$("text").onkeydown=e=>{if(e.key=="Enter")text()};
-$("ask").onclick=()=>{say("Menga turmushga chiqasanmi? 💍",true);send("ask")};
-$("yes").onclick=()=>{say("HA! 💖🎉",true);send("yes");$("yes").hidden=true};
-$("mic").onclick=async()=>{if(stream){stream.getTracks().forEach(t=>t.stop());call&&call.close();stream=null;$("mic").textContent="🎙 Gaplashish";return}
-try{stream=await navigator.mediaDevices.getUserMedia({audio:true});call=peer.call(conn.peer,stream);$("mic").textContent="🔇 O‘chirish"}catch(e){say("Mikrofon ochilmadi. Safari yoki Chrome’da oching.",true)}};
-</script>
-</body>
-</html>
+$("ask").onclick=()=>{const v=$("offer").value;sign.material.map=canvas(v);say(v+" 💍",true);send({t:"ask",v});if(!conn)setTimeout(win,1500)};
+$("yes").onclick=()=>{win();send({t:"yes"});$("yes").hidden=true};
+$("mic").onclick=async()=>{if(!conn){say("Ovoz sherik ulanganda ishlaydi",true);return}if(stream){stream.getTracks().forEach(t=>t.stop());call&&call.close();stream=null;$("mic").textContent="🎙 Ovoz";return}try{stream=await navigator.mediaDevices.getUserMedia({audio:true});call=peer.call(conn.peer,stream);$("mic").textContent="🔇 O‘chirish"}catch(e){say("Mikrofon ochilmadi",true)}};
+const joy=$("joy");function move(e){const r=joy.getBoundingClientRect();let x=(e.clientX-r.left-55)/45,y=(e.clientY-r.top-55)/45;const l=Math.max(1,Math.hypot(x,y));jx=x/l;jy=y/l;$("knob").style.transform=`translate(${jx*33}px,${jy*33}px)`}
+joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);move(e)};joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))move(e)};
+joy.onpointerup=joy.onpointercancel=()=>{jx=jy=0;$("knob").style.transform=""};
+let last=0,sent=0,yaw=0,drag=null,focus=null,near=-1;
+const cv=R.domElement,ray=new T.Raycaster(),aim=new T.Vector3(0,1.4,8),goal=new T.Vector3(),to=new T.Vector3();
+function show(i){focus=i<0?null:frames[i];$("look").textContent=focus?"✕ Yopish":"👁 Rasmni ko‘rish";$("joy").hidden=!!focus;if(mine)mine.visible=!focus;if(his)his.visible=!focus;jx=jy=0;$("knob").style.transform=""}
+$("look").onclick=()=>show(focus?-1:near);
+cv.onpointerdown=e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY,d:0};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag||e.pointerId!=drag.id)return;const dx=e.clientX-drag.x;drag.d+=Math.abs(dx)+Math.abs(e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY;if(!focus)yaw-=dx*.009};
+cv.onpointerup=e=>{if(!drag||e.pointerId!=drag.id)return;if(drag.d<10){if(focus)show(-1);else{ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C);const h=ray.intersectObjects(frames)[0];if(h)show(frames.indexOf(h.object))}}drag=null};
+cv.onpointercancel=()=>drag=null;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;const p=mine?mine.position:{x:0,z:11};
+const sn=Math.sin(yaw),cs=Math.cos(yaw);
+if(mine){const moving=jx||jy,dx=jx*cs+jy*sn,dz=jy*cs-jx*sn;p.x=Math.max(-4.8,Math.min(4.8,p.x+dx*4*dt));p.z=Math.max(-12.5,Math.min(13,p.z+dz*4*dt));if(moving)mine.rotation.y=Math.atan2(-dx,-dz);mine.rotation.z=moving?Math.sin(t/90)*.08:0;
+if(t-sent>100){sent=t;send({t:"p",x:p.x,z:p.z,a:mine.rotation.y})}
+near=frames.findIndex(f=>Math.hypot(f.position.x-p.x,f.position.z-p.z)<2.8);$("look").hidden=!focus&&near<0}
+if(focus){const f=focus.position;goal.set(f.x-Math.sign(f.x)*3.7,2,f.z);to.copy(f)}else{goal.set(Math.max(-5.6,Math.min(5.6,p.x+sn*5)),3.6,Math.max(-15.6,Math.min(15.6,p.z+cs*5)));to.set(p.x-sn*3,1.4,p.z-cs*3)}
+pose(t);C.position.lerp(goal,.15);aim.lerp(to,.15);C.lookAt(aim);R.render(S,C)}
+requestAnimationFrame(loop);
+</script></body></html>
