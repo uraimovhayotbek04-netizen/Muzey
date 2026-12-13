@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry me 💍</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:16px system-ui,sans-serif;color:#fff;background:#2a0c1b;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:430px;height:100%;margin:auto;display:flex;flex-direction:column;gap:8px;padding:10px}
+h1{text-align:center;font:italic 30px Georgia,serif}
+[hidden]{display:none!important}
+button,input,select{font:inherit;border:0;border-radius:22px;padding:10px 14px}
+input,select{background:#fff;color:#3a1020;width:100%;min-width:0}
+button{background:#e8547a;color:#fff;font-weight:700}
+.col{display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;flex:1}
+.row{display:flex;gap:6px}.row>button{flex:1;padding:9px 6px;font-size:14px}
+#qr{background:#fff;padding:10px;border-radius:12px}
+#scene{position:relative;border-radius:18px;overflow:hidden;flex-shrink:0}
+#scene svg{display:block;width:100%}
+.b0{background:linear-gradient(#7a2b45 72%,#4a2c1d 72%)}
+.b1{background:linear-gradient(#ff9a9e,#fbc2a0 72%,#b5546c 72%)}
+.b2{background:linear-gradient(#0b1442,#33296b 72%,#171b38 72%)}
+.bub{position:absolute;top:8px;max-width:47%;background:#fff;color:#3a1020;padding:6px 10px;border-radius:14px;font-size:14px;overflow-wrap:anywhere}
+#chat{flex:1;min-height:50px;overflow-y:auto;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>Merry me 💍</h1>
+<section id="start" class="col">
+<input id="name" placeholder="Ismingiz" maxlength="20">
+<select id="sex"><option value="b">Men yigitman</option><option value="g">Men qizman</option></select>
+<button id="go">Kirish</button>
+<p id="st"></p>
+</section>
+<section id="invite" class="col" hidden>
+<p>Havolani yuboring yoki QR kodni ko‘rsating</p>
+<div id="qr"></div>
+<button id="share">Telegramda yuborish</button>
+<button id="copy">Havolani nusxalash</button>
+<p>Sherik kutilmoqda… Sahifani yopmang.</p>
+</section>
+<div id="scene" class="b1" hidden></div>
+<div id="tools" class="row" hidden><button id="bg">🖼 Fon</button><button id="mic">🎙 Gaplashish</button><button id="ask">💍 Merry me</button></div>
+<button id="yes" hidden>HA, roziman! 💖</button>
+<div id="chat" hidden></div>
+<div id="form" class="row" hidden><input id="text" placeholder="Xabar yozing" maxlength="100"><button id="send" style="flex:0">➤</button></div>
+<audio id="audio" autoplay playsinline></audio>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search),room=q.get("r");
+let peer,conn,me,sex,other="Sherik",bg=1,stream,call,link;
+if(room){$("sex").value=q.get("g")=="b"?"b":"g";$("sex").hidden=true;$("go").textContent="Taklifni qabul qilib kirish"}
+function penguin(x,girl){return `<g transform="translate(${x} 85)"><ellipse cx="30" cy="55" rx="30" ry="45" fill="#1d2233"/><ellipse cx="30" cy="66" rx="21" ry="32" fill="#fff"/><circle cx="21" cy="34" r="7" fill="#fff"/><circle cx="39" cy="34" r="7" fill="#fff"/><circle cx="22" cy="35" r="3"/><circle cx="38" cy="35" r="3"/><path d="M22 44h16l-8 10z" fill="#ffa726"/>${girl?'<path d="M30 12L14 3v18zM30 12L46 3v18z" fill="#ff4f86"/>':'<path d="M30 62l-12-7v14zM30 62l12-7v14z" fill="#c62828"/>'}</g>`}
+function draw(){const decor=[
+'<g fill="#fdf3e1" stroke="#d9a94e" stroke-width="6"><path d="M20 20h60v50H20zM150 12h60v62h-60zM280 20h60v50h-60z"/></g><text x="35" y="55" font-size="28">🌹</text><text x="165" y="54" font-size="28">💞</text><text x="295" y="55" font-size="28">🕊️</text>',
+'<text x="20" y="45" font-size="26">💗</text><text x="315" y="60" font-size="32">💗</text><text x="110" y="35" font-size="18">💗</text><text x="180" y="70" font-size="20" text-anchor="middle" fill="#8a1c45" font-weight="bold">Marry me?</text>',
+'<g fill="#fff"><circle cx="30" cy="30" r="2"/><circle cx="90" cy="60" r="1.5"/><circle cx="160" cy="25" r="2"/><circle cx="240" cy="55" r="1.5"/><circle cx="340" cy="20" r="2"/></g><text x="280" y="60" font-size="36">🌙</text>'];
+$("scene").className="b"+bg;
+const girl=sex=="g";
+$("scene").innerHTML=`<svg viewBox="0 0 360 250">${decor[bg]}${penguin(45,false)}${penguin(255,true)}<path d="M120 165h120l12 55H108z" fill="#fff"/><ellipse cx="180" cy="165" rx="62" ry="12" fill="#ffe3ea"/><text x="180" y="163" font-size="28" text-anchor="middle">💐🕯️💍</text><text x="180" y="240" font-size="22" text-anchor="middle">🌷🌹🌸🌹🌷</text></svg><div class="bub" id="bl" style="left:8px" hidden></div><div class="bub" id="br" style="right:8px" hidden></div>`}
+function say(t,mine){const boy=mine?sex=="b":sex=="g",b=$(boy?"bl":"br");b.textContent=t;b.hidden=false;const p=document.createElement("p");p.textContent=(mine?me:other)+": "+t;$("chat").append(p);$("chat").scrollTop=1e6}
+function enter(){["start","invite"].forEach(i=>$(i).hidden=true);["scene","tools","chat","form"].forEach(i=>$(i).hidden=false);draw()}
+function wire(c){conn=c;c.on("open",()=>{c.send({t:"hi",v:me});enter()});
+c.on("data",d=>{if(d.t=="hi")other=String(d.v);if(d.t=="msg")say(String(d.v),false);if(d.t=="bg"){bg=d.v%3;draw()}
+if(d.t=="ask"){say("Menga turmushga chiqasanmi? 💍",false);$("yes").hidden=false}
+if(d.t=="yes")say("HA! 💖🎉",false)});
+c.on("close",()=>say("Aloqa uzildi",false))}
+const send=(t,v)=>conn&&conn.open&&conn.send({t,v});
+let tries=0;
+function start(){peer=new Peer("muzey-"+Math.random().toString(36).slice(2,12));
+peer.on("open",pid=>{if(room){wire(peer.connect(room));return}
+link=location.origin+location.pathname+"?r="+pid+"&g="+(sex=="b"?"g":"b");
+if(conn)return;$("start").hidden=true;$("invite").hidden=false;$("qr").innerHTML="";new QRCode($("qr"),{text:link,width:180,height:180})});
+peer.on("connection",c=>{if(conn&&conn.open){c.close();return}wire(c)});
+peer.on("call",c=>{c.answer();c.on("stream",s=>{$("audio").srcObject=s;$("audio").play().catch(()=>say("Ovoz uchun ekranga bosing",false))})});
+peer.on("error",e=>{const net=["server-error","network","socket-error","socket-closed"].includes(e.type);
+if(net&&!conn&&!link&&tries++<3){peer.destroy();$("st").textContent="Qayta ulanmoqda…";setTimeout(start,2000);return}
+$("st").textContent=e.type=="peer-unavailable"?"Taklif qilgan odam sahifani ochib tursin, keyin qayta urinib ko‘ring.":"Ulanishda xato: "+e.type;if(!conn&&!link){tries=0;$("go").disabled=false}});
+peer.on("disconnected",()=>setTimeout(()=>!peer.destroyed&&peer.reconnect(),1000))}
+$("go").onclick=()=>{me=$("name").value.trim()||"Men";sex=$("sex").value;$("go").disabled=true;$("st").textContent="Ulanmoqda…";start()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&peer&&peer.disconnected&&!peer.destroyed)peer.reconnect()});
+document.addEventListener("click",()=>{if($("audio").srcObject)$("audio").play().catch(()=>{})});
+$("share").onclick=()=>window.open("https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent("Seni maxsus joyga taklif qilaman 💌"));
+$("copy").onclick=()=>navigator.clipboard.writeText(link).then(()=>$("copy").textContent="Nusxalandi ✓");
+$("bg").onclick=()=>{bg=(bg+1)%3;draw();send("bg",bg)};
+function text(){const v=$("text").value.trim();if(!v)return;say(v,true);send("msg",v);$("text").value=""}
+$("send").onclick=text;$("text").onkeydown=e=>{if(e.key=="Enter")text()};
+$("ask").onclick=()=>{say("Menga turmushga chiqasanmi? 💍",true);send("ask")};
+$("yes").onclick=()=>{say("HA! 💖🎉",true);send("yes");$("yes").hidden=true};
+$("mic").onclick=async()=>{if(stream){stream.getTracks().forEach(t=>t.stop());call&&call.close();stream=null;$("mic").textContent="🎙 Gaplashish";return}
+try{stream=await navigator.mediaDevices.getUserMedia({audio:true});call=peer.call(conn.peer,stream);$("mic").textContent="🔇 O‘chirish"}catch(e){say("Mikrofon ochilmadi. Safari yoki Chrome’da oching.",true)}};
+</script>
+</body>
+</html>
